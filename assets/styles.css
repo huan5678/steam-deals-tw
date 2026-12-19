@@ -151,3 +151,38 @@ img { max-width: 100%; }
   .controls select { flex: 1 1 0; min-width: 0; }
   .tabs button { padding: 8px 12px; }
 }
+
+/* --- mixed layout: recommended B / ranking A / all C --- */
+.off-pill {
+  background: var(--green-dark); color: var(--green); font-weight: 800;
+  border-radius: 6px; padding: 1px 8px; font-size: 13px; white-space: nowrap;
+}
+.ranking li { align-items: flex-start; padding: 10px 12px; border-radius: 14px; }
+.rank-no { padding-top: 2px; }
+.rank-thumb { flex: 0 0 auto; }
+.rank-thumb img { width: 116px; height: 54px; border-radius: 8px; }
+.rank-main { gap: 3px; }
+.rank-title { font-weight: 700; overflow-wrap: anywhere; }
+.rank-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.rank-main .price { font-size: 19px; }
+.rank-value { padding-top: 2px; }
+@media (max-width: 560px) {
+  /* ranking A: keep complete info, drop the duplicated value column */
+  .rank-value { display: none; }
+  .rank-thumb img { width: 96px; height: 45px; }
+  /* all C: two-column compact cards */
+  #games.grid { grid-template-columns: 1fr 1fr; gap: 10px; }
+  #games .card-body { padding: 9px 10px 11px; gap: 3px; }
+  #games .card h3 {
+    font-size: 14px; display: -webkit-box; -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical; overflow: hidden;
+  }
+  #games .off { font-size: 14px; right: 6px; bottom: 6px; padding: 1px 7px; }
+  #games .price { font-size: 17px; }
+  #games .was { font-size: 12px; margin-left: 4px; }
+  #games .stats { font-size: 12px; gap: 8px; flex-wrap: wrap; }
+  #games .hist { font-size: 12px; }
+  #games .store-btn { font-size: 13px; padding-top: 6px; }
+  /* recommended B: full-width image card */
+  #recommended.grid-featured { grid-template-columns: 1fr; gap: 16px; }
+}
