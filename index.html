@@ -58,6 +58,7 @@
         </select>
       </div>
     </div>
+    <details class="filter-box"><summary>篩選條件</summary>
     <div class="filters" id="filters">
       <div class="filter-row" role="group" aria-label="史低狀態">
         <span class="filter-label">史低</span>
@@ -96,8 +97,16 @@
         <button class="chip chip-clear" id="filter-clear">清除篩選</button>
       </div>
     </div>
+    </details>
+    <div class="group-tabs" role="tablist" aria-label="折扣分組">
+      <button data-group="90" aria-selected="true">-90%↑ <span data-group-count="90"></span></button>
+      <button data-group="75" aria-selected="false">-75~89% <span data-group-count="75"></span></button>
+      <button data-group="50" aria-selected="false">-50~74% <span data-group-count="50"></span></button>
+      <button data-group="0" aria-selected="false">-50%↓ <span data-group-count="0"></span></button>
+    </div>
     <p class="count" id="count"></p>
-    <div id="games" class="grid"></div>
+    <div id="games" class="rows"></div>
+    <nav class="pager" id="pager" aria-label="分頁"></nav>
   </section>
 
   <footer>
