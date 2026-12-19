@@ -112,8 +112,10 @@ function renderRanking() {
         <a class="rank-thumb" href="${storeUrl(g)}" target="_blank" rel="noopener">
           <img src="${imageOf(g)}" alt="" loading="lazy"></a>
         <span class="rank-main">
-          <a href="${storeUrl(g)}" target="_blank" rel="noopener">${esc(g.title)}</a>
-          <small>${LOW_LABEL[g.lowStatus]} · ★ ${g.steamRatingPercent}% · -${discountOf(g)}%</small>
+          <a class="rank-title" href="${storeUrl(g)}" target="_blank" rel="noopener">${esc(g.title)}</a>
+          <span class="rank-row">${lowHtml(g)}<span class="off-pill">-${discountOf(g)}%</span></span>
+          <span class="rank-row">${priceHtml(g)}</span>
+          <small>★ ${g.steamRatingPercent}%（${g.steamRatingCount.toLocaleString()} 則）· Rate ${g.dealRating.toFixed(1)}</small>
         </span>
         <strong class="rank-value">${ranker.value(g)}</strong>
       </li>`
