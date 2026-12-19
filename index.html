@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Steam 降價雷達｜史低、折扣與評分排行</title>
+<meta name="description" content="目前 Steam 降價遊戲：新史低／平史低標示、折扣率排行、Deal Rate 排行與遊戲評分排行，附 Steam 商店連結。">
+<link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+<header class="hero">
+  <div class="wrap">
+    <p class="eyebrow">STEAM DEALS · TAIWAN</p>
+    <h1>Steam 降價雷達</h1>
+    <p class="sub">目前降價中遊戲，一眼看出是<strong>新史低</strong>還是<strong>平史低</strong>，再依折扣率、Deal Rate 與評分排行挑。</p>
+    <p class="meta" id="meta">載入資料中…</p>
+  </div>
+</header>
+
+<main class="wrap">
+  <section aria-labelledby="rec-title">
+    <div class="section-head">
+      <h2 id="rec-title">推薦區｜最高折扣 × 史低</h2>
+      <p>折扣最深、且處於新史低／平史低、評分 80% 以上的遊戲。</p>
+    </div>
+    <div id="recommended" class="grid grid-featured"></div>
+  </section>
+
+  <section aria-labelledby="rank-title">
+    <div class="section-head">
+      <h2 id="rank-title">排行</h2>
+      <div class="tabs" role="tablist" aria-label="排行方式">
+        <button role="tab" data-rank="savings" aria-selected="true">折扣率排行</button>
+        <button role="tab" data-rank="dealRating" aria-selected="false">Deal Rate 排行</button>
+        <button role="tab" data-rank="rating" aria-selected="false">遊戲評分排行</button>
+      </div>
+    </div>
+    <ol id="ranking" class="ranking"></ol>
+  </section>
+
+  <section aria-labelledby="all-title">
+    <div class="section-head">
+      <h2 id="all-title">全部折扣中</h2>
+      <div class="controls">
+        <input id="search" type="search" placeholder="搜尋遊戲名稱…" aria-label="搜尋遊戲名稱">
+        <select id="low-filter" aria-label="史低狀態篩選">
+          <option value="">全部史低狀態</option>
+          <option value="new_low">新史低</option>
+          <option value="matches_low">平史低</option>
+          <option value="above_low">高於史低</option>
+        </select>
+        <select id="sort" aria-label="排序方式">
+          <option value="savings">折扣率最高</option>
+          <option value="dealRating">Deal Rate 最高</option>
+          <option value="rating">評分最高</option>
+          <option value="priceAsc">價格最低</option>
+        </select>
+      </div>
+    </div>
+    <p class="count" id="count"></p>
+    <div id="games" class="grid"></div>
+  </section>
+
+  <footer>
+    <p>資料來源：CheapShark（Steam 商店折扣、評分、Deal Rate 與美元史低價）＋ Steam 台灣區售價。史低判斷以美元價格與 CheapShark 追蹤到的歷來最低價比較，實際售價與折扣以 Steam 商店頁面為準。</p>
+  </footer>
+</main>
+<script src="assets/app.js"></script>
+</body>
+</html>
