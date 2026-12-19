@@ -112,3 +112,21 @@ footer { padding: 40px 0 48px; color: var(--muted); font-size: 13px; }
   .rank-thumb img { width: 84px; height: 32px; }
   .grid-featured { grid-template-columns: 1fr; }
 }
+
+.page-tabs {
+  display: flex; gap: 8px; padding-top: 18px;
+  position: sticky; top: 0; z-index: 10;
+  background: var(--bg);
+}
+.page-tabs button {
+  font: inherit; font-size: 16px; font-weight: 700; cursor: pointer;
+  padding: 10px 22px; border-radius: 999px;
+  border: 1px solid #2a3f57; background: var(--panel); color: var(--muted);
+}
+.page-tabs button[aria-selected="true"] {
+  background: var(--accent); color: #0b2233; border-color: var(--accent);
+}
+section[hidden] { display: none; }
+@media (max-width: 560px) {
+  .page-tabs button { flex: 1; padding: 10px 6px; font-size: 15px; }
+}
