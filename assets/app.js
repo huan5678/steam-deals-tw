@@ -1,0 +1,180 @@
+"use strict";
+
+const LOW_LABEL = {
+  new_low: "新史低",
+  matches_low: "平史低",
+  above_low: "高於史低",
+  unknown: "史低未知",
+};
+
+const state = { games: [], rank: "savings" };
+
+const $ = (sel) => document.querySelector(sel);
+const esc = (s) =>
+  String(s ?? "").replace(/[&<>"']/g, (c) => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
+  }[c]));
+
+const discountOf = (g) =>
+  g.priceTwd?.discountPercent ?? Math.round(g.savingsPercent);
+const priceOf = (g) => g.priceTwd?.final ?? g.salePriceUsd * 32;
+
+function priceHtml(g) {
+  if (g.priceTwd) {
+    return `<span class="price">NT$ ${g.priceTwd.final.toLocaleString()}</span>
+      <span class="was">NT$ ${g.priceTwd.initial.toLocaleString()}</span>`;
+  }
+  return `<span class="price">US$ ${g.salePriceUsd.toFixed(2)}</span>
+    <span class="was">US$ ${g.normalPriceUsd.toFixed(2)}</span>`;
+}
+
+function lowHtml(g) {
+  const label = LOW_LABEL[g.lowStatus] || LOW_LABEL.unknown;
+  let extra = "";
+  if (g.lowStatus === "above_low" && g.aboveLowPercent != null) {
+    extra = `（距史低 +${g.aboveLowPercent}%）`;
+  }
+  const hist =
+    g.historyLowUsd != null
+      ? `史低 US$ ${g.historyLowUsd.toFixed(2)}`
+      : "無史低紀錄";
+  return `<span class="badge low-${g.lowStatus}">${label}</span>
+    <span class="hist">${hist}${extra}</span>`;
+}
+
+function cardHtml(g) {
+  return `<article class="card">
+    <a class="thumb" href="${esc(g.storeUrl)}" target="_blank" rel="noopener">
+      <img src="${esc(g.image)}" alt="${esc(g.title)} 遊戲圖" loading="lazy"
+           onerror="this.onerror=null;this.src='${esc(g.thumb || "")}'">
+      <span class="off">-${discountOf(g)}%</span>
+    </a>
+    <div class="card-body">
+      <h3><a href="${esc(g.storeUrl)}" target="_blank" rel="noopener">${esc(g.title)}</a></h3>
+      <p class="low-line">${lowHtml(g)}</p>
+      <p class="price-line">${priceHtml(g)}</p>
+      <p class="stats">
+        <span title="Steam 好評率">★ ${g.steamRatingPercent}%
+          <small>(${g.steamRatingCount.toLocaleString()} 則)</small></span>
+        <span title="CheapShark Deal Rate（0–10）">Rate ${g.dealRating.toFixed(1)}</span>
+      </p>
+      <a class="store-btn" href="${esc(g.storeUrl)}" target="_blank" rel="noopener">
+        前往 Steam 商店 ↗</a>
+    </div>
+  </article>`;
+}
+
+function renderRecommended() {
+  const picks = state.games
+    .filter(
+      (g) =>
+        (g.lowStatus === "new_low" || g.lowStatus === "matches_low") &&
+        g.steamRatingPercent >= 80 &&
+        g.steamRatingCount >= 500
+    )
+    .sort((a, b) => discountOf(b) - discountOf(a) || b.dealRating - a.dealRating)
+    .slice(0, 6);
+  $("#recommended").innerHTML =
+    picks.map(cardHtml).join("") || "<p>目前沒有符合條件的推薦。</p>";
+}
+
+const RANKERS = {
+  savings: {
+    sort: (a, b) => discountOf(b) - discountOf(a) || b.dealRating - a.dealRating,
+    value: (g) => `-${discountOf(g)}%`,
+  },
+  dealRating: {
+    sort: (a, b) => b.dealRating - a.dealRating || discountOf(b) - discountOf(a),
+    value: (g) => `Rate ${g.dealRating.toFixed(1)}`,
+  },
+  rating: {
+    filter: (g) => g.steamRatingCount >= 1000,
+    sort: (a, b) =>
+      b.steamRatingPercent - a.steamRatingPercent ||
+      b.steamRatingCount - a.steamRatingCount,
+    value: (g) => `★ ${g.steamRatingPercent}%`,
+  },
+};
+
+function renderRanking() {
+  const ranker = RANKERS[state.rank];
+  const rows = state.games
+    .filter(ranker.filter || (() => true))
+    .sort(ranker.sort)
+    .slice(0, 10);
+  $("#ranking").innerHTML = rows
+    .map(
+      (g, i) => `<li>
+        <span class="rank-no">${i + 1}</span>
+        <a class="rank-thumb" href="${esc(g.storeUrl)}" target="_blank" rel="noopener">
+          <img src="${esc(g.thumb || g.image)}" alt="" loading="lazy"></a>
+        <span class="rank-main">
+          <a href="${esc(g.storeUrl)}" target="_blank" rel="noopener">${esc(g.title)}</a>
+          <small>${LOW_LABEL[g.lowStatus]} · ★ ${g.steamRatingPercent}% · -${discountOf(g)}%</small>
+        </span>
+        <strong class="rank-value">${ranker.value(g)}</strong>
+      </li>`
+    )
+    .join("");
+}
+
+function renderAll() {
+  const query = $("#search").value.trim().toLowerCase();
+  const low = $("#low-filter").value;
+  const sort = $("#sort").value;
+  let rows = state.games.filter(
+    (g) =>
+      (!query || g.title.toLowerCase().includes(query)) &&
+      (!low || g.lowStatus === low)
+  );
+  const sorters = {
+    savings: RANKERS.savings.sort,
+    dealRating: RANKERS.dealRating.sort,
+    rating: RANKERS.rating.sort,
+    priceAsc: (a, b) => priceOf(a) - priceOf(b),
+  };
+  rows = rows.sort(sorters[sort]);
+  $("#count").textContent = `共 ${rows.length} 款`;
+  $("#games").innerHTML =
+    rows.map(cardHtml).join("") || "<p>沒有符合條件的遊戲。</p>";
+}
+
+async function init() {
+  try {
+    const res = await fetch("data/deals.json", { cache: "no-cache" });
+    if (!res.ok) throw new Error(res.status);
+    const data = await res.json();
+    state.games = data.games;
+    const when = new Date(data.updatedAt).toLocaleString("zh-TW", {
+      timeZone: "Asia/Taipei",
+    });
+    const newLow = data.games.filter((g) => g.lowStatus === "new_low").length;
+    const matchLow = data.games.filter(
+      (g) => g.lowStatus === "matches_low"
+    ).length;
+    $("#meta").textContent =
+      `資料更新：${when}（台北時間）· 追蹤 ${data.count} 款折扣中遊戲 · ` +
+      `新史低 ${newLow} 款 · 平史低 ${matchLow} 款`;
+    renderRecommended();
+    renderRanking();
+    renderAll();
+  } catch (err) {
+    $("#meta").textContent = "資料載入失敗，請稍後重新整理。";
+    console.error(err);
+  }
+}
+
+document.querySelectorAll("[data-rank]").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    state.rank = btn.dataset.rank;
+    document
+      .querySelectorAll("[data-rank]")
+      .forEach((b) => b.setAttribute("aria-selected", String(b === btn)));
+    renderRanking();
+  });
+});
+["search", "low-filter", "sort"].forEach((id) =>
+  document.getElementById(id).addEventListener("input", renderAll)
+);
+
+init();
