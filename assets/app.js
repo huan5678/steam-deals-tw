@@ -7,7 +7,7 @@ const LOW_LABEL = {
   unknown: "史低未知",
 };
 
-const state = { games: [], rank: "savings" };
+const state = { games: [], rank: "savings", filters: { low: "", discount: 0, rating: 0, price: 0, rate: 0 } };
 
 const $ = (sel) => document.querySelector(sel);
 const esc = (s) =>
@@ -125,18 +125,23 @@ function renderRanking() {
 
 function renderAll() {
   const query = $("#search").value.trim().toLowerCase();
-  const low = $("#low-filter").value;
   const sort = $("#sort").value;
+  const f = state.filters;
   let rows = state.games.filter(
     (g) =>
       (!query || g.title.toLowerCase().includes(query)) &&
-      (!low || g.lowStatus === low)
+      (!f.low || g.lowStatus === f.low) &&
+      discountOf(g) >= f.discount &&
+      g.steamRatingPercent >= f.rating &&
+      (!f.price || priceOf(g) <= f.price) &&
+      g.dealRating >= f.rate
   );
   const sorters = {
     savings: RANKERS.savings.sort,
     dealRating: RANKERS.dealRating.sort,
     rating: RANKERS.rating.sort,
     priceAsc: (a, b) => priceOf(a) - priceOf(b),
+    priceDesc: (a, b) => priceOf(b) - priceOf(a),
   };
   rows = rows.sort(sorters[sort]);
   $("#count").textContent = `共 ${rows.length} 款`;
@@ -178,7 +183,7 @@ document.querySelectorAll("[data-rank]").forEach((btn) => {
     renderRanking();
   });
 });
-["search", "low-filter", "sort"].forEach((id) =>
+["search", "sort"].forEach((id) =>
   document.getElementById(id).addEventListener("input", renderAll)
 );
 
@@ -203,3 +208,20 @@ document.querySelectorAll("[data-page]").forEach((btn) => {
   });
 });
 showPage(location.hash.replace("#", ""));
+
+document.querySelectorAll(".chip[data-filter]").forEach((chip) => {
+  chip.addEventListener("click", () => {
+    const key = chip.dataset.filter;
+    state.filters[key] = key === "low" ? chip.dataset.value : Number(chip.dataset.value);
+    document.querySelectorAll(`.chip[data-filter="${key}"]`).forEach((c) =>
+      c.setAttribute("aria-pressed", String(c === chip)));
+    renderAll();
+  });
+});
+$("#filter-clear").addEventListener("click", () => {
+  state.filters = { low: "", discount: 0, rating: 0, price: 0, rate: 0 };
+  $("#search").value = "";
+  document.querySelectorAll(".chip[data-filter]").forEach((c) =>
+    c.setAttribute("aria-pressed", String(c.dataset.value === "" || c.dataset.value === "0")));
+  renderAll();
+});
