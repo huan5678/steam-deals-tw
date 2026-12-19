@@ -18,6 +18,9 @@ const esc = (s) =>
 const discountOf = (g) =>
   g.priceTwd?.discountPercent ?? Math.round(g.savingsPercent);
 const priceOf = (g) => g.priceTwd?.final ?? g.salePriceUsd * 32;
+const storeUrl = (g) => `https://store.steampowered.com/app/${g.appId}/`;
+const imageOf = (g) =>
+  `https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/${g.appId}/header.jpg`;
 
 function priceHtml(g) {
   if (g.priceTwd) {
@@ -44,13 +47,13 @@ function lowHtml(g) {
 
 function cardHtml(g) {
   return `<article class="card">
-    <a class="thumb" href="${esc(g.storeUrl)}" target="_blank" rel="noopener">
-      <img src="${esc(g.image)}" alt="${esc(g.title)} 遊戲圖" loading="lazy"
-           onerror="this.onerror=null;this.src='${esc(g.thumb || "")}'">
+    <a class="thumb" href="${storeUrl(g)}" target="_blank" rel="noopener">
+      <img src="${imageOf(g)}" alt="${esc(g.title)} 遊戲圖" loading="lazy"
+>
       <span class="off">-${discountOf(g)}%</span>
     </a>
     <div class="card-body">
-      <h3><a href="${esc(g.storeUrl)}" target="_blank" rel="noopener">${esc(g.title)}</a></h3>
+      <h3><a href="${storeUrl(g)}" target="_blank" rel="noopener">${esc(g.title)}</a></h3>
       <p class="low-line">${lowHtml(g)}</p>
       <p class="price-line">${priceHtml(g)}</p>
       <p class="stats">
@@ -58,7 +61,7 @@ function cardHtml(g) {
           <small>(${g.steamRatingCount.toLocaleString()} 則)</small></span>
         <span title="CheapShark Deal Rate（0–10）">Rate ${g.dealRating.toFixed(1)}</span>
       </p>
-      <a class="store-btn" href="${esc(g.storeUrl)}" target="_blank" rel="noopener">
+      <a class="store-btn" href="${storeUrl(g)}" target="_blank" rel="noopener">
         前往 Steam 商店 ↗</a>
     </div>
   </article>`;
@@ -106,10 +109,10 @@ function renderRanking() {
     .map(
       (g, i) => `<li>
         <span class="rank-no">${i + 1}</span>
-        <a class="rank-thumb" href="${esc(g.storeUrl)}" target="_blank" rel="noopener">
-          <img src="${esc(g.thumb || g.image)}" alt="" loading="lazy"></a>
+        <a class="rank-thumb" href="${storeUrl(g)}" target="_blank" rel="noopener">
+          <img src="${imageOf(g)}" alt="" loading="lazy"></a>
         <span class="rank-main">
-          <a href="${esc(g.storeUrl)}" target="_blank" rel="noopener">${esc(g.title)}</a>
+          <a href="${storeUrl(g)}" target="_blank" rel="noopener">${esc(g.title)}</a>
           <small>${LOW_LABEL[g.lowStatus]} · ★ ${g.steamRatingPercent}% · -${discountOf(g)}%</small>
         </span>
         <strong class="rank-value">${ranker.value(g)}</strong>
