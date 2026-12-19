@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Steam 降價雷達｜手機版布局變體</title>
+<style>
+:root{--bg:#0f1722;--panel:#1a2636;--panel2:#223146;--text:#e8eef5;--muted:#9db2c8;--accent:#66c0f4;--green:#a4d007;--green-dark:#4c6b22;--gold:#f5c518}
+*{box-sizing:border-box}
+html,body{overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--text);font-family:"Noto Sans TC","PingFang TC",system-ui,sans-serif;line-height:1.5}
+.wrap{max-width:760px;margin:0 auto;padding:0 14px 48px}
+h1{font-size:24px;margin:22px 0 4px}
+.lead{color:var(--muted);margin:0 0 16px;font-size:14px}
+.switch{display:flex;gap:8px;position:sticky;top:0;background:var(--bg);padding:10px 0;z-index:5}
+.switch button{flex:1;font:inherit;font-weight:700;padding:11px 4px;border-radius:999px;border:1px solid #2a3f57;background:var(--panel);color:var(--muted);cursor:pointer}
+.switch button[aria-selected="true"]{background:var(--accent);color:#0b2233;border-color:var(--accent)}
+.desc{color:var(--muted);font-size:14px;margin:6px 0 16px}
+a{color:inherit;text-decoration:none}
+img{display:block;max-width:100%}
+.badge{font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px;white-space:nowrap}
+.low-new_low{background:var(--gold);color:#231a00}
+.low-matches_low{background:var(--green);color:#16240a}
+.low-above_low,.low-unknown{background:var(--panel2);color:var(--muted)}
+.off{background:var(--green-dark);color:var(--green);font-weight:800;border-radius:6px;padding:1px 8px;white-space:nowrap}
+.price{color:var(--green);font-weight:800}
+.was{color:var(--muted);text-decoration:line-through;font-size:13px}
+.meta{color:var(--muted);font-size:13px}
+.title{font-weight:700;overflow-wrap:anywhere}
+
+/* A: horizontal list card */
+.va{display:grid;gap:10px}
+.va .item{display:flex;gap:12px;background:var(--panel);border:1px solid #2a3f57;border-radius:14px;padding:10px;min-width:0}
+.va .thumb{flex:0 0 116px;align-self:flex-start}
+.va .thumb img{width:116px;height:54px;object-fit:cover;border-radius:8px}
+.va .body{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.va .row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.va .price{font-size:19px}
+
+/* B: full-width image card */
+.vb{display:grid;gap:16px}
+.vb .item{background:var(--panel);border:1px solid #2a3f57;border-radius:16px;overflow:hidden}
+.vb .thumb{position:relative}
+.vb .thumb img{width:100%;aspect-ratio:460/215;object-fit:cover}
+.vb .thumb .off{position:absolute;right:10px;bottom:10px;font-size:20px;padding:2px 10px}
+.vb .body{padding:12px 14px 14px;display:flex;flex-direction:column;gap:5px}
+.vb .row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.vb .price{font-size:22px}
+.vb .store{color:var(--accent);font-weight:700}
+
+/* C: two-column compact grid */
+.vc{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.vc .item{background:var(--panel);border:1px solid #2a3f57;border-radius:14px;overflow:hidden;display:flex;flex-direction:column;min-width:0}
+.vc .thumb{position:relative}
+.vc .thumb img{width:100%;aspect-ratio:460/215;object-fit:cover}
+.vc .thumb .off{position:absolute;right:6px;bottom:6px;font-size:14px}
+.vc .body{padding:9px 10px 11px;display:flex;flex-direction:column;gap:3px;flex:1}
+.vc .title{font-size:14px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.vc .price{font-size:17px}
+.vc .meta{font-size:12px}
+@media (min-width:700px){.vc{grid-template-columns:repeat(3,1fr)}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>手機版布局變體</h1>
+  <p class="lead">三種方案都不會有橫向捲動，每張卡都含完整資訊：遊戲圖、史低狀態、售價、原價、評分、Deal Rate、商店連結。點上方切換比較。</p>
+  <div class="switch" role="tablist" aria-label="布局方案">
+    <button data-v="a" aria-selected="true">A 清單卡</button>
+    <button data-v="b" aria-selected="false">B 大圖卡</button>
+    <button data-v="c" aria-selected="false">C 雙欄小卡</button>
+  </div>
+  <p class="desc" id="desc"></p>
+  <div id="list"></div>
+</div>
+<script>
+const LOW={new_low:"新史低",matches_low:"平史低",above_low:"高於史低",unknown:"史低未知"};
+const DESC={
+ a:"A 清單卡：左圖右文，一屏看最多款，掃讀最快。排行與全部折扣中都適合。",
+ b:"B 大圖卡：遊戲圖最大、最有商店感，一屏約 1.5 款。推薦區適合，列表會變長。",
+ c:"C 雙欄小卡：一屏看 4–6 款，資訊壓縮但完整。全部折扣中適合，標題最多兩行。",
+};
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const off=g=>g.priceTwd?.discountPercent??Math.round(g.savingsPercent);
+const url=g=>`https://store.steampowered.com/app/${g.appId}/`;
+const img=g=>`https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/${g.appId}/header.jpg`;
+const price=g=>g.priceTwd
+ ?`<span class="price">NT$ ${g.priceTwd.final.toLocaleString()}</span> <span class="was">NT$ ${g.priceTwd.initial.toLocaleString()}</span>`
+ :`<span class="price">US$ ${g.salePriceUsd.toFixed(2)}</span> <span class="was">US$ ${g.normalPriceUsd.toFixed(2)}</span>`;
+const hist=g=>g.historyLowUsd!=null?`史低 US$ ${g.historyLowUsd.toFixed(2)}`:"無史低紀錄";
+const stats=g=>`★ ${g.steamRatingPercent}%（${g.steamRatingCount.toLocaleString()} 則）· Rate ${g.dealRating.toFixed(1)}`;
+const badge=g=>`<span class="badge low-${g.lowStatus}">${LOW[g.lowStatus]}</span>`;
+
+const render={
+ a:g=>`<article class="item">
+   <a class="thumb" href="${url(g)}" target="_blank" rel="noopener"><img src="${img(g)}" alt="" loading="lazy"></a>
+   <div class="body">
+     <a class="title" href="${url(g)}" target="_blank" rel="noopener">${esc(g.title)}</a>
+     <div class="row">${badge(g)}<span class="off">-${off(g)}%</span><span class="meta">${hist(g)}</span></div>
+     <div class="row">${price(g)}</div>
+     <div class="meta">${stats(g)}</div>
+   </div></article>`,
+ b:g=>`<article class="item">
+   <a class="thumb" href="${url(g)}" target="_blank" rel="noopener"><img src="${img(g)}" alt="" loading="lazy"><span class="off">-${off(g)}%</span></a>
+   <div class="body">
+     <a class="title" href="${url(g)}" target="_blank" rel="noopener">${esc(g.title)}</a>
+     <div class="row">${badge(g)}<span class="meta">${hist(g)}</span></div>
+     <div class="row">${price(g)}</div>
+     <div class="meta">${stats(g)}</div>
+     <a class="store" href="${url(g)}" target="_blank" rel="noopener">前往 Steam 商店 ↗</a>
+   </div></article>`,
+ c:g=>`<article class="item">
+   <a class="thumb" href="${url(g)}" target="_blank" rel="noopener"><img src="${img(g)}" alt="" loading="lazy"><span class="off">-${off(g)}%</span></a>
+   <div class="body">
+     <a class="title" href="${url(g)}" target="_blank" rel="noopener">${esc(g.title)}</a>
+     <div>${badge(g)}</div>
+     <div>${price(g)}</div>
+     <div class="meta">★ ${g.steamRatingPercent}% · Rate ${g.dealRating.toFixed(1)}</div>
+     <div class="meta">${hist(g)}</div>
+   </div></article>`,
+};
+
+let games=[];
+function show(v){
+  document.querySelectorAll("[data-v]").forEach(b=>b.setAttribute("aria-selected",String(b.dataset.v===v)));
+  document.querySelector("#desc").textContent=DESC[v];
+  const list=document.querySelector("#list");
+  list.className="v"+v;
+  list.innerHTML=games.map(render[v]).join("");
+  history.replaceState(null,"","#"+v);
+}
+document.querySelectorAll("[data-v]").forEach(b=>b.addEventListener("click",()=>show(b.dataset.v)));
+fetch("data/deals.json").then(r=>r.json()).then(d=>{
+  games=d.games.slice().sort((x,y)=>off(y)-off(x)||y.dealRating-x.dealRating).slice(0,8);
+  show(["a","b","c"].includes(location.hash[1])?location.hash[1]:"a");
+});
+</script>
+</body>
+</html>
