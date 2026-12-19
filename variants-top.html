@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>頂部元件｜樣式變體</title>
+<style>
+:root{--bg:#0f1722;--panel:#1a2636;--panel2:#223146;--text:#e8eef5;--muted:#9db2c8;--accent:#66c0f4;--green:#a4d007;--green-dark:#4c6b22;--gold:#f5c518}
+*{box-sizing:border-box}
+html,body{overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--text);font-family:"Noto Sans TC","PingFang TC",system-ui,sans-serif;line-height:1.5}
+.wrap{max-width:760px;margin:0 auto;padding:0 14px 90px}
+h1{font-size:24px;margin:22px 0 4px}
+.lead{color:var(--muted);margin:0 0 14px;font-size:14px}
+.switch{display:grid;grid-template-columns:1fr 1fr;gap:8px;position:sticky;top:0;background:var(--bg);padding:10px 0;z-index:20}
+.switch button{font:inherit;font-weight:700;padding:11px 4px;border-radius:999px;border:1px solid #2a3f57;background:var(--panel);color:var(--muted);cursor:pointer}
+.switch button[aria-selected="true"]{background:var(--accent);color:#0b2233;border-color:var(--accent)}
+.desc{color:var(--muted);font-size:14px;margin:6px 0 16px}
+a{color:inherit;text-decoration:none}
+img{display:block;max-width:100%}
+.badge{font-size:11px;font-weight:700;padding:1px 7px;border-radius:999px;background:var(--green);color:#16240a}
+.off{background:var(--green-dark);color:var(--green);font-weight:800;border-radius:6px;padding:1px 7px;font-size:13px}
+.price{color:var(--green);font-weight:800;font-size:15px}
+.was{color:var(--muted);text-decoration:line-through;font-size:11px}
+.meta{color:var(--muted);font-size:12px}
+.rows{display:grid;gap:6px;margin-top:12px}
+.row-item{display:flex;gap:10px;align-items:center;background:var(--panel);border:1px solid #2a3f57;border-radius:10px;padding:6px 10px 6px 6px;min-width:0}
+.row-item .no{font-weight:800;color:var(--accent);width:22px;text-align:center;flex:0 0 auto}
+.row-item img{width:72px;height:34px;object-fit:cover;border-radius:6px}
+.row-mid{flex:1;min-width:0}
+.row-title{font-weight:700;font-size:14px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row-right{text-align:right;flex:0 0 auto;display:flex;flex-direction:column;align-items:flex-end}
+button{font:inherit;cursor:pointer}
+
+/* shared segmented control */
+.seg{display:flex;background:var(--panel);border:1px solid #2a3f57;border-radius:12px;padding:4px;gap:4px}
+.seg button{flex:1;border:0;background:transparent;color:var(--muted);font-weight:700;padding:9px 2px;border-radius:9px;white-space:nowrap}
+.seg button[aria-selected="true"]{background:var(--accent);color:#0b2233}
+
+/* A slim header */
+.va .head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:14px 2px 10px}
+.va .head b{font-size:21px}
+.va .head span{color:var(--accent);font-size:12px;text-align:right}
+.va .seg{margin-bottom:10px}
+.va .seg.small button{padding:7px 2px;font-size:14px}
+
+/* B bottom nav */
+.vb .head{padding:14px 2px 4px}
+.vb .head b{font-size:21px}
+.vb .head p{color:var(--muted);font-size:13px;margin:2px 0 10px}
+.vb .bottomnav{position:fixed;left:0;right:0;bottom:0;z-index:15;background:rgba(15,23,34,.96);border-top:1px solid #2a3f57;display:flex;padding:8px 10px calc(8px + env(safe-area-inset-bottom))}
+.vb .bottomnav button{flex:1;border:0;background:transparent;color:var(--muted);font-weight:700;padding:8px 2px;border-radius:10px}
+.vb .bottomnav button[aria-selected="true"]{background:var(--panel2);color:var(--accent)}
+.vb .bottomnav .ic{display:block;font-size:18px;line-height:1.2}
+
+/* C underline tabs */
+.vc .hero{background:linear-gradient(135deg,#171d25,#1b3a55);border-radius:16px;padding:18px 16px 14px;margin-bottom:6px}
+.vc .hero b{font-size:24px;display:block}
+.vc .hero span{color:var(--accent);font-size:12px}
+.vc .utabs{display:flex;border-bottom:1px solid #2a3f57}
+.vc .utabs button{flex:1;border:0;background:transparent;color:var(--muted);font-weight:700;padding:11px 2px;border-bottom:3px solid transparent;margin-bottom:-1px;white-space:nowrap}
+.vc .utabs button[aria-selected="true"]{color:var(--accent);border-bottom-color:var(--accent)}
+
+/* D sticky app bar */
+.vd .appbar{position:sticky;top:52px;z-index:10;background:rgba(15,23,34,.96);padding:10px 0;border-bottom:1px solid #2a3f57}
+.vd .appbar .line{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.vd .logo{width:34px;height:34px;border-radius:9px;background:linear-gradient(135deg,#1b3a55,var(--accent));display:grid;place-items:center;font-weight:900;color:#0b2233;flex:0 0 auto}
+.vd .appbar b{font-size:18px}
+.vd .appbar .meta{margin-left:auto;text-align:right}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>頂部元件｜樣式變體</h1>
+  <p class="lead">問題：大標題區佔半屏、排行 tabs 換行不齊。四種方案都把頂部壓矮、tabs 等寬一列，下方用排行清單示範。</p>
+  <div class="switch" role="tablist" aria-label="樣式方案">
+    <button data-v="a" aria-selected="true">A 精簡頂欄</button>
+    <button data-v="b" aria-selected="false">B 底部導覽</button>
+    <button data-v="c" aria-selected="false">C 底線頁籤</button>
+    <button data-v="d" aria-selected="false">D 固定 App Bar</button>
+  </div>
+  <p class="desc" id="desc"></p>
+  <div id="stage"></div>
+</div>
+<script>
+const DESC={
+ a:"A 精簡頂欄：標題縮成一行、更新資訊靠右小字；主分頁與排行方式都是等寬 segmented control（一列不換行）。最乾淨、改動最小。",
+ b:"B 底部導覽：主分頁移到螢幕底部固定列（App 感、拇指好按），頂部只留標題與排行 segmented。內容區最高。",
+ c:"C 底線頁籤：保留漸層標題卡但壓矮，主分頁與排行方式改底線式頁籤（Material 風），視覺最輕。",
+ d:"D 固定 App Bar：Logo＋標題＋更新資訊一列，往下捲時整條頂欄固定在上方，分頁隨時可切。",
+};
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const off=g=>g.priceTwd?.discountPercent??Math.round(g.savingsPercent);
+const url=g=>`https://store.steampowered.com/app/${g.appId}/`;
+const img=g=>`https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/${g.appId}/header.jpg`;
+const LOW={new_low:"新史低",matches_low:"平史低",above_low:"高於史低",unknown:"史低未知"};
+let games=[], metaText="";
+
+const rows=()=>`<div class="rows">${games.map((g,i)=>`<article class="row-item">
+  <span class="no">${i+1}</span>
+  <a href="${url(g)}" target="_blank" rel="noopener"><img src="${img(g)}" alt="" loading="lazy"></a>
+  <div class="row-mid">
+    <a class="row-title" href="${url(g)}" target="_blank" rel="noopener">${esc(g.title)}</a>
+    <div class="meta"><span class="badge">${LOW[g.lowStatus]}</span> ★ ${g.steamRatingPercent}% · Rate ${g.dealRating.toFixed(1)}</div>
+  </div>
+  <div class="row-right"><span class="off">-${off(g)}%</span>
+  <span>${g.priceTwd?`<span class="price">NT$ ${g.priceTwd.final.toLocaleString()}</span>`:`<span class="price">US$ ${g.salePriceUsd.toFixed(2)}</span>`}</span></div>
+</article>`).join("")}</div>`;
+
+const pageSeg=(cls="seg")=>`<div class="${cls}" role="tablist">
+  <button aria-selected="false">推薦區</button><button aria-selected="true">排行</button><button aria-selected="false">全部折扣中</button></div>`;
+const rankSeg=(cls="seg small")=>`<div class="${cls}" role="tablist">
+  <button aria-selected="true">折扣率</button><button aria-selected="false">Deal Rate</button><button aria-selected="false">遊戲評分</button></div>`;
+const pageU=()=>`<div class="utabs" role="tablist">
+  <button aria-selected="false">推薦區</button><button aria-selected="true">排行</button><button aria-selected="false">全部折扣中</button></div>`;
+const rankU=()=>`<div class="utabs" role="tablist">
+  <button aria-selected="true">折扣率</button><button aria-selected="false">Deal Rate</button><button aria-selected="false">遊戲評分</button></div>`;
+
+const render={
+ a:()=>`<div class="va">
+   <div class="head"><b>Steam 降價雷達</b><span>${metaText}</span></div>
+   ${pageSeg()}${rankSeg()}${rows()}</div>`,
+ b:()=>`<div class="vb">
+   <div class="head"><b>Steam 降價雷達</b><p>${metaText}</p></div>
+   ${rankSeg()}${rows()}
+   <nav class="bottomnav">
+     <button aria-selected="false"><span class="ic">★</span>推薦區</button>
+     <button aria-selected="true"><span class="ic">≣</span>排行</button>
+     <button aria-selected="false"><span class="ic">▦</span>全部折扣中</button>
+   </nav></div>`,
+ c:()=>`<div class="vc">
+   <div class="hero"><b>Steam 降價雷達</b><span>${metaText}</span></div>
+   ${pageU()}${rankU()}${rows()}</div>`,
+ d:()=>`<div class="vd">
+   <div class="appbar">
+     <div class="line"><span class="logo">S</span><b>Steam 降價雷達</b><span class="meta">${metaText}</span></div>
+     ${pageSeg()}
+   </div>
+   <div style="margin-top:10px">${rankSeg()}</div>${rows()}</div>`,
+};
+
+let view="a";
+function show(v){
+  view=v;
+  document.querySelectorAll("[data-v]").forEach(b=>b.setAttribute("aria-selected",String(b.dataset.v===v)));
+  document.querySelector("#desc").textContent=DESC[v];
+  document.querySelector("#stage").innerHTML=render[v]();
+  history.replaceState(null,"","#"+v);
+}
+document.querySelectorAll("[data-v]").forEach(b=>b.addEventListener("click",()=>show(b.dataset.v)));
+fetch("data/deals.json").then(r=>r.json()).then(d=>{
+  games=d.games.slice().sort((x,y)=>off(y)-off(x)||y.dealRating-x.dealRating).slice(0,6);
+  const when=new Date(d.updatedAt).toLocaleString("zh-TW",{timeZone:"Asia/Taipei",month:"numeric",day:"numeric",hour:"numeric",minute:"2-digit"});
+  metaText=`${when} 更新 · ${d.count} 款`;
+  show(["a","b","c","d"].includes(location.hash[1])?location.hash[1]:"a");
+});
+</script>
+</body>
+</html>
