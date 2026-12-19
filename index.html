@@ -17,8 +17,14 @@
   </div>
 </header>
 
+<nav class="page-tabs wrap" role="tablist" aria-label="頁面分頁">
+    <button role="tab" data-page="recommended" aria-selected="true">推薦區</button>
+    <button role="tab" data-page="ranking" aria-selected="false">排行</button>
+    <button role="tab" data-page="all" aria-selected="false">全部折扣中</button>
+  </nav>
+
 <main class="wrap">
-  <section aria-labelledby="rec-title">
+  <section data-panel="recommended" aria-labelledby="rec-title">
     <div class="section-head">
       <h2 id="rec-title">推薦區｜最高折扣 × 史低</h2>
       <p>折扣最深、且處於新史低／平史低、評分 80% 以上的遊戲。</p>
@@ -26,7 +32,7 @@
     <div id="recommended" class="grid grid-featured"></div>
   </section>
 
-  <section aria-labelledby="rank-title">
+  <section data-panel="ranking" aria-labelledby="rank-title" hidden>
     <div class="section-head">
       <h2 id="rank-title">排行</h2>
       <div class="tabs" role="tablist" aria-label="排行方式">
@@ -38,7 +44,7 @@
     <ol id="ranking" class="ranking"></ol>
   </section>
 
-  <section aria-labelledby="all-title">
+  <section data-panel="all" aria-labelledby="all-title" hidden>
     <div class="section-head">
       <h2 id="all-title">全部折扣中</h2>
       <div class="controls">
