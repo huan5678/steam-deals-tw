@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>全部折扣中｜布局變體</title>
+<style>
+:root{--bg:#0f1722;--panel:#1a2636;--panel2:#223146;--text:#e8eef5;--muted:#9db2c8;--accent:#66c0f4;--green:#a4d007;--green-dark:#4c6b22;--gold:#f5c518}
+*{box-sizing:border-box}
+html,body{overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--text);font-family:"Noto Sans TC","PingFang TC",system-ui,sans-serif;line-height:1.5}
+.wrap{max-width:760px;margin:0 auto;padding:0 14px 48px}
+h1{font-size:24px;margin:22px 0 4px}
+.lead{color:var(--muted);margin:0 0 14px;font-size:14px}
+.switch{display:grid;grid-template-columns:1fr 1fr;gap:8px;position:sticky;top:0;background:var(--bg);padding:10px 0;z-index:5}
+.switch button{font:inherit;font-weight:700;padding:11px 4px;border-radius:999px;border:1px solid #2a3f57;background:var(--panel);color:var(--muted);cursor:pointer}
+.switch button[aria-selected="true"]{background:var(--accent);color:#0b2233;border-color:var(--accent)}
+.desc{color:var(--muted);font-size:14px;margin:6px 0 14px}
+a{color:inherit;text-decoration:none}
+img{display:block;max-width:100%}
+.badge{font-size:11px;font-weight:700;padding:1px 7px;border-radius:999px;white-space:nowrap}
+.low-new_low{background:var(--gold);color:#231a00}
+.low-matches_low{background:var(--green);color:#16240a}
+.low-above_low,.low-unknown{background:var(--panel2);color:var(--muted)}
+.off{background:var(--green-dark);color:var(--green);font-weight:800;border-radius:6px;padding:1px 7px;white-space:nowrap;font-size:13px}
+.price{color:var(--green);font-weight:800}
+.was{color:var(--muted);text-decoration:line-through;font-size:12px}
+.meta{color:var(--muted);font-size:12px}
+.title{font-weight:700;overflow-wrap:anywhere}
+.more{display:block;width:100%;font:inherit;font-weight:700;padding:13px;border-radius:12px;border:1px solid #2a3f57;background:var(--panel);color:var(--accent);cursor:pointer;margin-top:14px}
+.pager{display:flex;gap:6px;justify-content:center;align-items:center;margin-top:16px;flex-wrap:wrap}
+.pager button{font:inherit;min-width:40px;padding:9px 10px;border-radius:10px;border:1px solid #2a3f57;background:var(--panel);color:var(--muted);cursor:pointer}
+.pager button[aria-current="true"]{background:var(--accent);color:#0b2233;font-weight:800}
+.count{color:var(--muted);font-size:13px;margin:0 0 10px}
+
+/* shared C card */
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(min-width:700px){.grid{grid-template-columns:repeat(3,1fr)}}
+.card{background:var(--panel);border:1px solid #2a3f57;border-radius:14px;overflow:hidden;display:flex;flex-direction:column;min-width:0}
+.card .thumb{position:relative}
+.card .thumb img{width:100%;aspect-ratio:460/215;object-fit:cover}
+.card .thumb .off{position:absolute;right:6px;bottom:6px}
+.card .body{padding:9px 10px 11px;display:flex;flex-direction:column;gap:3px;flex:1}
+.card .title{font-size:14px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.card .price{font-size:17px}
+
+/* C compact rows */
+.rows{display:grid;gap:6px}
+.row-item{display:flex;gap:10px;align-items:center;background:var(--panel);border:1px solid #2a3f57;border-radius:10px;padding:6px 10px 6px 6px;min-width:0}
+.row-item img{width:72px;height:34px;object-fit:cover;border-radius:6px;flex:0 0 auto}
+.row-item .mid{flex:1;min-width:0}
+.row-item .title{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+.row-item .right{text-align:right;flex:0 0 auto}
+.row-item .price{font-size:15px;display:block}
+
+/* D grouped accordion */
+details{background:var(--panel);border:1px solid #2a3f57;border-radius:14px;margin-bottom:10px;overflow:hidden}
+summary{cursor:pointer;font-weight:800;padding:14px 16px;list-style:none;display:flex;justify-content:space-between}
+summary::-webkit-details-marker{display:none}
+summary .n{color:var(--accent)}
+details .grid{padding:0 10px 12px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>全部折扣中｜布局變體</h1>
+  <p class="lead">180 款全攤開太長。四種解法都保留完整資訊、不橫向捲動，用真實資料示範。</p>
+  <div class="switch" role="tablist" aria-label="布局方案">
+    <button data-v="a" aria-selected="true">A 分頁</button>
+    <button data-v="b" aria-selected="false">B 載入更多</button>
+    <button data-v="c" aria-selected="false">C 緊湊清單</button>
+    <button data-v="d" aria-selected="false">D 折扣分組</button>
+  </div>
+  <p class="desc" id="desc"></p>
+  <p class="count" id="count"></p>
+  <div id="list"></div>
+  <div id="foot"></div>
+</div>
+<script>
+const LOW={new_low:"新史低",matches_low:"平史低",above_low:"高於史低",unknown:"史低未知"};
+const DESC={
+ a:"A 分頁：雙欄小卡，每頁 24 款，底部頁碼切換。頁面長度固定，找特定款要翻頁（搜尋可縮小範圍）。",
+ b:"B 載入更多：先顯示 24 款，按鈕再加 24 款。滑到哪看到哪，不用翻頁，適合隨意逛。",
+ c:"C 緊湊清單：單欄小列，一屏約 10 款，180 款也只有現在的三分之一長。圖最小、資訊最密。",
+ d:"D 折扣分組：依折扣深度分四組摺疊，預設只展開 -90% 以上。先看最便宜的，其餘點開才顯示。",
+};
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const off=g=>g.priceTwd?.discountPercent??Math.round(g.savingsPercent);
+const url=g=>`https://store.steampowered.com/app/${g.appId}/`;
+const img=g=>`https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/${g.appId}/header.jpg`;
+const price=g=>g.priceTwd
+ ?`<span class="price">NT$ ${g.priceTwd.final.toLocaleString()}</span> <span class="was">NT$ ${g.priceTwd.initial.toLocaleString()}</span>`
+ :`<span class="price">US$ ${g.salePriceUsd.toFixed(2)}</span> <span class="was">US$ ${g.normalPriceUsd.toFixed(2)}</span>`;
+const hist=g=>g.historyLowUsd!=null?`史低 US$ ${g.historyLowUsd.toFixed(2)}`:"無史低紀錄";
+const badge=g=>`<span class="badge low-${g.lowStatus}">${LOW[g.lowStatus]}</span>`;
+const card=g=>`<article class="card">
+  <a class="thumb" href="${url(g)}" target="_blank" rel="noopener"><img src="${img(g)}" alt="" loading="lazy"><span class="off">-${off(g)}%</span></a>
+  <div class="body">
+    <a class="title" href="${url(g)}" target="_blank" rel="noopener">${esc(g.title)}</a>
+    <div>${badge(g)}</div><div>${price(g)}</div>
+    <div class="meta">★ ${g.steamRatingPercent}% · Rate ${g.dealRating.toFixed(1)}</div>
+    <div class="meta">${hist(g)}</div>
+  </div></article>`;
+const row=g=>`<article class="row-item">
+  <a href="${url(g)}" target="_blank" rel="noopener"><img src="${img(g)}" alt="" loading="lazy"></a>
+  <div class="mid">
+    <a class="title" href="${url(g)}" target="_blank" rel="noopener">${esc(g.title)}</a>
+    <div class="meta">${badge(g)} ★ ${g.steamRatingPercent}% · Rate ${g.dealRating.toFixed(1)} · ${hist(g)}</div>
+  </div>
+  <div class="right"><span class="off">-${off(g)}%</span>${price(g)}</div>
+</article>`;
+
+let games=[], view="a", page=1, shown=24;
+const PAGE=24;
+function render(){
+  document.querySelectorAll("[data-v]").forEach(b=>b.setAttribute("aria-selected",String(b.dataset.v===view)));
+  document.querySelector("#desc").textContent=DESC[view];
+  const list=document.querySelector("#list"), foot=document.querySelector("#foot");
+  foot.innerHTML="";
+  if(view==="a"){
+    const pages=Math.ceil(games.length/PAGE);
+    page=Math.min(page,pages);
+    document.querySelector("#count").textContent=`共 ${games.length} 款 · 第 ${page} / ${pages} 頁`;
+    list.className="grid";
+    list.innerHTML=games.slice((page-1)*PAGE,page*PAGE).map(card).join("");
+    foot.innerHTML=`<nav class="pager">${Array.from({length:pages},(_,i)=>
+      `<button data-page="${i+1}" aria-current="${i+1===page}">${i+1}</button>`).join("")}</nav>`;
+    foot.querySelectorAll("[data-page]").forEach(b=>b.addEventListener("click",()=>{
+      page=+b.dataset.page; render(); window.scrollTo({top:0,behavior:"smooth"});
+    }));
+  }else if(view==="b"){
+    document.querySelector("#count").textContent=`共 ${games.length} 款 · 已顯示 ${Math.min(shown,games.length)} 款`;
+    list.className="grid";
+    list.innerHTML=games.slice(0,shown).map(card).join("");
+    if(shown<games.length){
+      foot.innerHTML=`<button class="more">載入更多（還有 ${games.length-shown} 款）</button>`;
+      foot.querySelector(".more").addEventListener("click",()=>{shown+=PAGE;render();});
+    }
+  }else if(view==="c"){
+    document.querySelector("#count").textContent=`共 ${games.length} 款`;
+    list.className="rows";
+    list.innerHTML=games.map(row).join("");
+  }else{
+    const groups=[["-90% 以上",g=>off(g)>=90],["-75% ~ -89%",g=>off(g)>=75&&off(g)<90],
+      ["-50% ~ -74%",g=>off(g)>=50&&off(g)<75],["-50% 以下",g=>off(g)<50]];
+    document.querySelector("#count").textContent=`共 ${games.length} 款 · 依折扣深度分組`;
+    list.className="";
+    list.innerHTML=groups.map(([name,f],i)=>{
+      const items=games.filter(f);
+      return `<details ${i===0?"open":""}><summary>${name}<span class="n">${items.length} 款</span></summary>
+        <div class="grid">${items.map(card).join("")}</div></details>`;
+    }).join("");
+  }
+  history.replaceState(null,"","#"+view);
+}
+document.querySelectorAll("[data-v]").forEach(b=>b.addEventListener("click",()=>{
+  view=b.dataset.v; page=1; shown=PAGE; render();
+}));
+fetch("data/deals.json").then(r=>r.json()).then(d=>{
+  games=d.games.slice().sort((x,y)=>off(y)-off(x)||y.dealRating-x.dealRating);
+  if(["a","b","c","d"].includes(location.hash[1])) view=location.hash[1];
+  render();
+});
+</script>
+</body>
+</html>
