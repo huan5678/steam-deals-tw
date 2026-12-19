@@ -7,7 +7,7 @@ const LOW_LABEL = {
   unknown: "史低未知",
 };
 
-const state = { games: [], rank: "savings", filters: { low: "", discount: 0, rating: 0, price: 0, rate: 0 } };
+const state = { games: [], rank: "savings", filters: { low: "", discount: 0, rating: 0, price: 0, rate: 0 }, group: 90, page: 1 };
 
 const $ = (sel) => document.querySelector(sel);
 const esc = (s) =>
@@ -123,6 +123,35 @@ function renderRanking() {
     .join("");
 }
 
+function rowHtml(g) {
+  return `<article class="row-item">
+    <a href="${storeUrl(g)}" target="_blank" rel="noopener">
+      <img src="${imageOf(g)}" alt="" loading="lazy"></a>
+    <div class="row-mid">
+      <a class="row-title" href="${storeUrl(g)}" target="_blank" rel="noopener">${esc(g.title)}</a>
+      <div class="row-meta">${lowHtml(g)} · ★ ${g.steamRatingPercent}% · Rate ${g.dealRating.toFixed(1)}</div>
+    </div>
+    <div class="row-right">
+      <span class="off-pill">-${discountOf(g)}%</span>
+      <span class="row-price">${priceHtml(g)}</span>
+    </div>
+  </article>`;
+}
+
+const GROUPS = [
+  { key: 90, test: (g) => discountOf(g) >= 90 },
+  { key: 75, test: (g) => discountOf(g) >= 75 && discountOf(g) < 90 },
+  { key: 50, test: (g) => discountOf(g) >= 50 && discountOf(g) < 75 },
+  { key: 0, test: (g) => discountOf(g) < 50 },
+];
+
+function pageSize() {
+  const el = $("#games");
+  const top = el.getBoundingClientRect().top;
+  const avail = window.innerHeight - top - 76; // pager + breathing room
+  return Math.max(4, Math.min(20, Math.floor((avail + 6) / 58)));
+}
+
 function renderAll() {
   const query = $("#search").value.trim().toLowerCase();
   const sort = $("#sort").value;
@@ -144,9 +173,30 @@ function renderAll() {
     priceDesc: (a, b) => priceOf(b) - priceOf(a),
   };
   rows = rows.sort(sorters[sort]);
-  $("#count").textContent = `共 ${rows.length} 款`;
+  for (const grp of GROUPS) {
+    const el = document.querySelector(`[data-group-count="${grp.key}"]`);
+    if (el) el.textContent = `(${rows.filter(grp.test).length})`;
+  }
+  const group = GROUPS.find((g) => g.key === state.group) || GROUPS[0];
+  const inGroup = rows.filter(group.test);
+  const size = pageSize();
+  const pages = Math.max(1, Math.ceil(inGroup.length / size));
+  state.page = Math.min(state.page, pages);
+  const pageRows = inGroup.slice((state.page - 1) * size, state.page * size);
+  $("#count").textContent =
+    `符合 ${rows.length} 款 · 本組 ${inGroup.length} 款 · 第 ${state.page} / ${pages} 頁`;
   $("#games").innerHTML =
-    rows.map(cardHtml).join("") || "<p>沒有符合條件的遊戲。</p>";
+    pageRows.map(rowHtml).join("") || "<p>這一組沒有符合條件的遊戲，換一組或清除篩選看看。</p>";
+  $("#pager").innerHTML = pages > 1
+    ? `<button data-pager="prev" ${state.page === 1 ? "disabled" : ""}>‹ 上一頁</button>
+       <span>${state.page} / ${pages}</span>
+       <button data-pager="next" ${state.page === pages ? "disabled" : ""}>下一頁 ›</button>`
+    : "";
+  document.querySelectorAll("[data-pager]").forEach((btn) =>
+    btn.addEventListener("click", () => {
+      state.page += btn.dataset.pager === "next" ? 1 : -1;
+      renderAll();
+    }));
 }
 
 async function init() {
@@ -184,7 +234,7 @@ document.querySelectorAll("[data-rank]").forEach((btn) => {
   });
 });
 ["search", "sort"].forEach((id) =>
-  document.getElementById(id).addEventListener("input", renderAll)
+  document.getElementById(id).addEventListener("input", () => { state.page = 1; renderAll(); })
 );
 
 init();
@@ -199,6 +249,7 @@ function showPage(page) {
   document.querySelectorAll("[data-page]").forEach((btn) => {
     btn.setAttribute("aria-selected", String(btn.dataset.page === page));
   });
+  if (page === "all" && state.games.length) renderAll();
 }
 document.querySelectorAll("[data-page]").forEach((btn) => {
   btn.addEventListener("click", () => {
@@ -215,6 +266,7 @@ document.querySelectorAll(".chip[data-filter]").forEach((chip) => {
     state.filters[key] = key === "low" ? chip.dataset.value : Number(chip.dataset.value);
     document.querySelectorAll(`.chip[data-filter="${key}"]`).forEach((c) =>
       c.setAttribute("aria-pressed", String(c === chip)));
+    state.page = 1;
     renderAll();
   });
 });
@@ -224,4 +276,21 @@ $("#filter-clear").addEventListener("click", () => {
   document.querySelectorAll(".chip[data-filter]").forEach((c) =>
     c.setAttribute("aria-pressed", String(c.dataset.value === "" || c.dataset.value === "0")));
   renderAll();
+});
+
+document.querySelectorAll("[data-group]").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    state.group = Number(btn.dataset.group);
+    state.page = 1;
+    document.querySelectorAll("[data-group]").forEach((b) =>
+      b.setAttribute("aria-selected", String(b === btn)));
+    renderAll();
+  });
+});
+let resizeTimer;
+window.addEventListener("resize", () => {
+  clearTimeout(resizeTimer);
+  resizeTimer = setTimeout(() => {
+    if (!document.querySelector('[data-panel="all"]').hidden) renderAll();
+  }, 200);
 });
