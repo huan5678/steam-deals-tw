@@ -181,3 +181,23 @@ document.querySelectorAll("[data-rank]").forEach((btn) => {
 );
 
 init();
+
+/* Page tabs: one section at a time, deep-linkable via #hash. */
+function showPage(page) {
+  const valid = ["recommended", "ranking", "all"];
+  if (!valid.includes(page)) page = "recommended";
+  document.querySelectorAll("[data-panel]").forEach((panel) => {
+    panel.hidden = panel.dataset.panel !== page;
+  });
+  document.querySelectorAll("[data-page]").forEach((btn) => {
+    btn.setAttribute("aria-selected", String(btn.dataset.page === page));
+  });
+}
+document.querySelectorAll("[data-page]").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    history.replaceState(null, "", `#${btn.dataset.page}`);
+    showPage(btn.dataset.page);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  });
+});
+showPage(location.hash.replace("#", ""));
