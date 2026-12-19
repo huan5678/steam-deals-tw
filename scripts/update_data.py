@@ -148,22 +148,13 @@ def main():
             {
                 "appId": int(app_id),
                 "title": row["title"],
-                "image": (
-                    "https://shared.akamai.steamstatic.com/store_item_assets/"
-                    f"steam/apps/{app_id}/header.jpg"
-                ),
-                "thumb": row.get("thumb"),
-                "storeUrl": f"https://store.steampowered.com/app/{app_id}/",
                 "salePriceUsd": sale,
                 "normalPriceUsd": float(row["normalPrice"]),
                 "savingsPercent": round(float(row["savings"]), 1),
                 "dealRating": float(row.get("dealRating") or 0),
                 "steamRatingPercent": int(row.get("steamRatingPercent") or 0),
                 "steamRatingCount": int(row.get("steamRatingCount") or 0),
-                "steamRatingText": row.get("steamRatingText"),
-                "metacriticScore": int(row.get("metacriticScore") or 0),
                 "historyLowUsd": hist.get("price"),
-                "historyLowDate": hist.get("date"),
                 "lowStatus": status,
                 "aboveLowPercent": above_pct,
                 "priceTwd": twd_price,
@@ -177,7 +168,7 @@ def main():
         "games": games,
     }
     OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(json.dumps(payload, ensure_ascii=False, indent=1), "utf-8")
+    OUT.write_text(json.dumps(payload, ensure_ascii=False, separators=(",", ":")), "utf-8")
     print(f"Wrote {len(games)} games to {OUT}")
 
 
