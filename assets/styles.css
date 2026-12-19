@@ -300,3 +300,13 @@ section { padding-top: 20px; }
 }
 .group-tabs button { border: 0; background: transparent; border-radius: 9px; }
 .group-tabs button[aria-selected="true"] { background: var(--accent); }
+
+/* --- whole card clickable (stretched title link) --- */
+.card, .ranking li, .row-item { position: relative; cursor: pointer; }
+.card h3 a::after, .rank-title::after, .row-title::after {
+  content: ""; position: absolute; inset: 0; z-index: 1;
+}
+.card:active, .ranking li:active, .row-item:active { background: var(--panel-2); }
+@media (hover: hover) {
+  .card:hover, .ranking li:hover, .row-item:hover { border-color: var(--accent); }
+}
