@@ -49,18 +49,51 @@
       <h2 id="all-title">全部折扣中</h2>
       <div class="controls">
         <input id="search" type="search" placeholder="搜尋遊戲名稱…" aria-label="搜尋遊戲名稱">
-        <select id="low-filter" aria-label="史低狀態篩選">
-          <option value="">全部史低狀態</option>
-          <option value="new_low">新史低</option>
-          <option value="matches_low">平史低</option>
-          <option value="above_low">高於史低</option>
-        </select>
         <select id="sort" aria-label="排序方式">
           <option value="savings">折扣率最高</option>
           <option value="dealRating">Deal Rate 最高</option>
           <option value="rating">評分最高</option>
           <option value="priceAsc">價格最低</option>
+          <option value="priceDesc">價格最高</option>
         </select>
+      </div>
+    </div>
+    <div class="filters" id="filters">
+      <div class="filter-row" role="group" aria-label="史低狀態">
+        <span class="filter-label">史低</span>
+        <button class="chip" data-filter="low" data-value="" aria-pressed="true">全部</button>
+        <button class="chip" data-filter="low" data-value="new_low" aria-pressed="false">新史低</button>
+        <button class="chip" data-filter="low" data-value="matches_low" aria-pressed="false">平史低</button>
+        <button class="chip" data-filter="low" data-value="above_low" aria-pressed="false">高於史低</button>
+      </div>
+      <div class="filter-row" role="group" aria-label="折扣門檻">
+        <span class="filter-label">折扣</span>
+        <button class="chip" data-filter="discount" data-value="0" aria-pressed="true">全部</button>
+        <button class="chip" data-filter="discount" data-value="50" aria-pressed="false">-50%↑</button>
+        <button class="chip" data-filter="discount" data-value="75" aria-pressed="false">-75%↑</button>
+        <button class="chip" data-filter="discount" data-value="90" aria-pressed="false">-90%↑</button>
+      </div>
+      <div class="filter-row" role="group" aria-label="評分門檻">
+        <span class="filter-label">評分</span>
+        <button class="chip" data-filter="rating" data-value="0" aria-pressed="true">全部</button>
+        <button class="chip" data-filter="rating" data-value="70" aria-pressed="false">70%↑</button>
+        <button class="chip" data-filter="rating" data-value="80" aria-pressed="false">80%↑</button>
+        <button class="chip" data-filter="rating" data-value="90" aria-pressed="false">90%↑</button>
+      </div>
+      <div class="filter-row" role="group" aria-label="價格上限">
+        <span class="filter-label">價格</span>
+        <button class="chip" data-filter="price" data-value="0" aria-pressed="true">全部</button>
+        <button class="chip" data-filter="price" data-value="100" aria-pressed="false">NT$100↓</button>
+        <button class="chip" data-filter="price" data-value="300" aria-pressed="false">NT$300↓</button>
+        <button class="chip" data-filter="price" data-value="600" aria-pressed="false">NT$600↓</button>
+      </div>
+      <div class="filter-row" role="group" aria-label="Deal Rate 門檻">
+        <span class="filter-label">Rate</span>
+        <button class="chip" data-filter="rate" data-value="0" aria-pressed="true">全部</button>
+        <button class="chip" data-filter="rate" data-value="7" aria-pressed="false">7↑</button>
+        <button class="chip" data-filter="rate" data-value="8.5" aria-pressed="false">8.5↑</button>
+        <button class="chip" data-filter="rate" data-value="9.5" aria-pressed="false">9.5↑</button>
+        <button class="chip chip-clear" id="filter-clear">清除篩選</button>
       </div>
     </div>
     <p class="count" id="count"></p>
