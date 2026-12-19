@@ -148,7 +148,7 @@ const GROUPS = [
 function pageSize() {
   const el = $("#games");
   const top = el.getBoundingClientRect().top;
-  const avail = window.innerHeight - top - 76; // pager + breathing room
+  const avail = window.innerHeight - top - 150; // pager + breathing room
   return Math.max(4, Math.min(20, Math.floor((avail + 6) / 58)));
 }
 
@@ -206,15 +206,15 @@ async function init() {
     const data = await res.json();
     state.games = data.games;
     const when = new Date(data.updatedAt).toLocaleString("zh-TW", {
-      timeZone: "Asia/Taipei",
+      timeZone: "Asia/Taipei", month: "numeric", day: "numeric",
+      hour: "numeric", minute: "2-digit",
     });
     const newLow = data.games.filter((g) => g.lowStatus === "new_low").length;
     const matchLow = data.games.filter(
       (g) => g.lowStatus === "matches_low"
     ).length;
     $("#meta").textContent =
-      `資料更新：${when}（台北時間）· 追蹤 ${data.count} 款折扣中遊戲 · ` +
-      `新史低 ${newLow} 款 · 平史低 ${matchLow} 款`;
+      `${when} 更新 · ${data.count} 款 · 新史低 ${newLow} · 平史低 ${matchLow}`;
     renderRecommended();
     renderRanking();
     renderAll();
