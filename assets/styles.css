@@ -198,3 +198,58 @@ img { max-width: 100%; }
 }
 .chip[aria-pressed="true"] { background: var(--accent); color: #0b2233; font-weight: 700; border-color: var(--accent); }
 .chip-clear { color: var(--accent); margin-left: auto; }
+
+/* --- all-deals D+C: discount groups + compact rows, one screen --- */
+.filter-box { margin-bottom: 12px; }
+.filter-box summary {
+  cursor: pointer; font-weight: 700; color: var(--accent);
+  padding: 8px 2px; list-style: none;
+}
+.filter-box summary::-webkit-details-marker { display: none; }
+.filter-box summary::after { content: " ▾"; }
+.filter-box[open] summary::after { content: " ▴"; }
+.group-tabs { display: flex; gap: 6px; margin-bottom: 10px; }
+.group-tabs button {
+  flex: 1; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer;
+  padding: 9px 2px; border-radius: 999px;
+  border: 1px solid #2a3f57; background: var(--panel); color: var(--muted);
+  white-space: nowrap;
+}
+.group-tabs button[aria-selected="true"] {
+  background: var(--accent); color: #0b2233; border-color: var(--accent);
+}
+.rows { display: grid; gap: 6px; }
+.row-item {
+  display: flex; gap: 10px; align-items: center; height: 52px;
+  background: var(--panel); border: 1px solid #2a3f57;
+  border-radius: 10px; padding: 6px 10px 6px 6px; min-width: 0;
+}
+.row-item img { width: 72px; height: 34px; object-fit: cover; border-radius: 6px; display: block; }
+.row-mid { flex: 1; min-width: 0; }
+.row-title {
+  font-weight: 700; font-size: 14px; text-decoration: none; display: block;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.row-meta {
+  color: var(--muted); font-size: 12px; display: flex; gap: 5px;
+  align-items: center; white-space: nowrap; overflow: hidden;
+}
+.row-meta .badge { font-size: 11px; padding: 1px 7px; }
+.row-meta .hist { font-size: 12px; }
+.row-right { text-align: right; flex: 0 0 auto; display: flex; flex-direction: column; align-items: flex-end; gap: 1px; }
+.row-price .price { font-size: 15px; }
+.row-price .was { font-size: 11px; margin-left: 3px; }
+.pager {
+  display: flex; gap: 14px; justify-content: center; align-items: center;
+  margin-top: 12px; color: var(--muted);
+}
+.pager button {
+  font: inherit; font-weight: 700; cursor: pointer;
+  padding: 9px 18px; border-radius: 999px;
+  border: 1px solid #2a3f57; background: var(--panel); color: var(--accent);
+}
+.pager button:disabled { opacity: .35; cursor: default; }
+@media (max-width: 560px) {
+  .row-meta .hist { display: none; }
+  .group-tabs button { font-size: 13px; }
+}
